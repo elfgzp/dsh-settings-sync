@@ -198,7 +198,7 @@ export function apply(ctx, rawConfig) {
 
   /** Reject a request the connection trust fence does not admit. */
   const rejected = (req, res) => {
-    const rejection = rejectionOf(connection, req)
+    const rejection = rejectionOf(ctx, connection, req)
     if (rejection === undefined) return false
     sendJson(res, rejection, { ok: false, code: 'unauthorized', message: '请求被连接的信任栅栏拒绝' })
     return true
