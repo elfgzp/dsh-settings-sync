@@ -43,6 +43,7 @@ import { SyncEngine, SyncError } from './lib/engine.js'
 import { resolveConfig } from './lib/config.js'
 import { Config } from './lib/schema.js'
 import { StateStore, promptPending } from './lib/state.js'
+import { rejectionOf } from './lib/trust-fence.js'
 
 /**
  * Cordis 的硬依赖声明。
@@ -197,7 +198,7 @@ export function apply(ctx, rawConfig) {
 
   /** Reject a request the connection trust fence does not admit. */
   const rejected = (req, res) => {
-    const rejection = connection.requestRejection({ headers: req.headers })
+    const rejection = rejectionOf(connection, req)
     if (rejection === undefined) return false
     sendJson(res, rejection, { ok: false, code: 'unauthorized', message: '请求被连接的信任栅栏拒绝' })
     return true
