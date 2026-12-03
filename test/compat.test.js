@@ -179,7 +179,32 @@ describe('collectCompatibility', () => {
       assert.equal(r.dshVersion.same, false)
       assert.deepEqual(r.notImmediate, ['dsh-acp-relay-panel'])
       assert.equal(r.warnings.length, 2)
+      assert.equal(r.notImmediateRisk, true)
       assert.match(r.note, /目视确认/)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
+  it('does not warn about non-immediate plugins when the DSH version matches', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'dsh-compat-'))
+    try {
+      const dir = join(root, 'node_modules', 'dsh-better-sidebar')
+      await mkdir(dir, { recursive: true })
+      await writeFile(join(dir, 'package.json'), `${JSON.stringify({
+        name: 'dsh-better-sidebar',
+        exports: { './client': './lib/client.js' },
+        dsh: { client: { platform: 'web' } },
+      })}\n`, 'utf8')
+      const r = await collectCompatibility({
+        profileDir: root,
+        bundles: ['dsh-better-sidebar'],
+        manifest: { host: { dsh: '0.2.3-alpha.2' } },
+        runningVersion: '0.2.3-alpha.2',
+      })
+      assert.deepEqual(r.notImmediate, ['dsh-better-sidebar'], 'still recorded')
+      assert.equal(r.notImmediateRisk, false, 'but not a warning')
+      assert.deepEqual(r.warnings, [], 'a healthy restore stays quiet')
     } finally {
       await rm(root, { recursive: true, force: true })
     }
