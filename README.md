@@ -116,6 +116,29 @@ The diff panel shows exactly what a push would change — `+added`, `~modified`,
   gets you any earlier file. That is also why this plugin never needs its own
   format for undo.
 
+### Post-restore compatibility checks
+
+A pull can restore every file, install every dependency and still leave a plugin
+invisible in the UI — that is a *client-side* problem (Host class names, boot
+graph, sidebar geometry), and this plugin cannot see the browser DOM. It refuses
+to report such a restore as an unqualified success:
+
+- `manifest.json` records `host.dsh`, the DSH version that produced the snapshot.
+  A pull onto a different version adds a `compat.warnings` entry saying client
+  plugins may need re-verification.
+- Every restored bundle with a `dsh.client` declaration is checked for
+  `immediately: true` and a `./client` export. A package missing either is
+  listed in `compat.notImmediate` / `compat.missingClientExport`: its factory
+  can stay registered but never run after a Host upgrade.
+- The pull result always carries `compat` (with `dshVersion`, `clientPlugins`,
+  `warnings` and a `note`), so the UI can say *"config restored, but these
+  client plugins were not verified"*. `compat.warnings` also feeds the summary
+  line.
+
+This does not fix third-party UI bugs — it makes them visible instead of
+surfacing ten rounds later as "the menu is missing". **Always eyeball the
+sidebar after a restore onto a different machine or DSH version.**
+
 Everything lives under `$DSH_HOME/settings-sync` by default:
 
 ```

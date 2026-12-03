@@ -100,6 +100,23 @@ dsh plugin install ~/Work/Github/dsh-settings-sync
   在里面 `git log` 能看到每一次同步，`git show <commit>:profile/cordis.patch.yml`
   能取出任意一个历史版本。这也是为什么这个插件不需要自己发明一套撤销格式。
 
+### 恢复后的兼容性检查
+
+一次恢复可以做到文件全齐、依赖全装好，插件却依然在界面上看不见——那是
+**客户端侧**的问题（Host 的 class 名、boot graph、侧边栏高度），本插件读不到
+浏览器 DOM。但它不会把这种恢复报成「无条件成功」：
+
+- `manifest.json` 记录 `host.dsh`（产出快照的 DSH 版本）。恢复到不同版本时，
+  `compat.warnings` 会提示客户端插件需要重新确认。
+- 每个带 `dsh.client` 的 bundle 都检查 `immediately: true` 与 `./client` 导出；
+  缺任一项会列进 `compat.notImmediate` / `compat.missingClientExport`——
+  Host 升级后它的 factory 可能一直注册着却从未执行。
+- pull 结果始终带 `compat`（`dshVersion`、`clientPlugins`、`warnings`、`note`），
+  界面可以明确说「配置已恢复，但这些客户端插件未被验证」，`warnings` 也会进摘要行。
+
+这**不能修复第三方插件自己的 UI bug**，只能让它一眼可见，而不是十轮之后才
+以「菜单不见了」的形式冒出来。**跨机器或跨 DSH 版本恢复后，请务必目视确认侧边栏。**
+
 默认全部落在 `$DSH_HOME/settings-sync`：
 
 ```
