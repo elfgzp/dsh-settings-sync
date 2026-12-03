@@ -1388,6 +1388,13 @@ describe('uninstalled bundles after a pull', () => {
         'in-box bundles are not "uninstalled"')
       assert.equal(pulled.installFailed, false, 'user-disabled install is not a failure')
       assert.match(pulled.summary, /1 个插件未安装（重启后会失效）：ghost-plugin/)
+      // The post-restore compatibility section must always be present, even
+      // when it has nothing to warn about: a pull result without it would look
+      // like an unqualified success again.
+      assert.ok(pulled.compat !== null && typeof pulled.compat === 'object',
+        'pull result carries the compatibility section')
+      assert.ok(Array.isArray(pulled.compat.warnings), 'compat.warnings is an array')
+      assert.match(pulled.compat.note, /目视确认/)
     } finally {
       await rm(world.root, { recursive: true, force: true })
     }
