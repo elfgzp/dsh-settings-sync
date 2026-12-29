@@ -167,6 +167,8 @@ SSH agent、`credential.helper` 原样生效。推论也如实相告——如果
 
 ## 验收报告
 
+[0.3.7 插件版本不生效修复、四端验证及截图](docs/reports/0.3.7/README.md)
+
 [0.3.6 Windows 本机范围编辑、插件来源与回归测试](docs/reports/0.3.6/README.md)
 
 [0.3.5 宿主加载、备用进程与凭据范围核查](docs/reports/0.3.5/README.md)

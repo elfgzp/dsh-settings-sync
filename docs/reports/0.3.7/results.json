@@ -1,0 +1,120 @@
+{
+  "version": "0.3.7",
+  "tests": {
+    "passed": 194,
+    "failed": 0,
+    "skipped": 0,
+    "isolatedIntegrationsPassed": 2,
+    "windowsOfflinePassed": 7
+  },
+  "hostComparison": {
+    "runtime": "0.4.0-rc.1",
+    "installed": "1.0.1",
+    "executingBeforeFix": "1.0.0",
+    "executingAfterFix": "1.0.1",
+    "fixtureInstaller": true,
+    "signedLocalGit": true,
+    "actualHostTimer": true,
+    "changedBundleSelection": false,
+    "sameProcess": true,
+    "quietFollowUp": true,
+    "replacementLocationChange": "restart required"
+  },
+  "fleet": [
+    {
+      "device": "A",
+      "version": "0.3.7",
+      "method": "HMR",
+      "sameProcess": true,
+      "verifiedFiles": 30,
+      "cyclesObserved": 2,
+      "settled": true,
+      "awaiting": 0,
+      "issues": 0,
+      "conflicts": 0,
+      "preservedVariables": 0,
+      "seen": {
+        "env": 12,
+        "skill": 2,
+        "plugin": 1,
+        "mcp": 1
+      }
+    },
+    {
+      "device": "B",
+      "version": "0.3.7",
+      "method": "HMR",
+      "sameProcess": true,
+      "verifiedFiles": 30,
+      "cyclesObserved": 2,
+      "settled": true,
+      "awaiting": 0,
+      "issues": 0,
+      "conflicts": 0,
+      "preservedVariables": 3,
+      "seen": {
+        "env": 12,
+        "skill": 2,
+        "plugin": 1,
+        "mcp": 1
+      }
+    },
+    {
+      "device": "C",
+      "version": "0.3.7",
+      "method": "user-service restart",
+      "sameProcess": false,
+      "verifiedFiles": 30,
+      "cyclesObserved": 2,
+      "settled": true,
+      "awaiting": 0,
+      "issues": 0,
+      "conflicts": 0,
+      "preservedVariables": 4,
+      "seen": {
+        "env": 12,
+        "skill": 2,
+        "plugin": 1,
+        "mcp": 1
+      }
+    },
+    {
+      "device": "D",
+      "version": "0.3.7",
+      "method": "desktop restart",
+      "sameProcess": false,
+      "verifiedFiles": 60,
+      "cyclesObserved": 2,
+      "settled": true,
+      "awaiting": 0,
+      "issues": 0,
+      "conflicts": 0,
+      "preservedVariables": null,
+      "businessPlan": false,
+      "seen": {
+        "plugin": 1,
+        "skill": 1,
+        "mcp": 1,
+        "env": 0
+      }
+    }
+  ],
+  "registry": {
+    "cloudActive": 4,
+    "relayOnline": 4,
+    "historicalMissing": 2
+  },
+  "roundtrip": {
+    "DASeconds": 44.7,
+    "ADSeconds": 120.1,
+    "timersOnly": true,
+    "testProfiles": 1,
+    "commits": 9,
+    "signaturesChecked": true,
+    "recipients": 2,
+    "oneCiphertextFilePerCommit": true,
+    "originalBytesRestored": true,
+    "businessFilesOnD": 0,
+    "onwardBusinessPlanOnD": false
+  }
+}
