@@ -1,7 +1,7 @@
 {
   "version": "0.3.6",
   "tests": {
-    "passed": 186,
+    "passed": 187,
     "failed": 0,
     "skipped": 0,
     "integrationsPassed": 2,
@@ -14,6 +14,25 @@
       "cancelResponseSimulated": true,
       "emptyRequest": true,
       "configUnchanged": true
+    },
+    "atDeployment": 186,
+    "isolatedScope": {
+      "devices": 3,
+      "localRepositories": 2,
+      "syntheticOnly": true,
+      "nativeRepliesSimulated": true,
+      "missingIdentifierBlocked": true,
+      "substitutedIdentifierBlocked": true,
+      "duplicateRejected": true,
+      "stateDirectoryRejected": true,
+      "alternativeLocalPathAccepted": true,
+      "recognized": 12,
+      "added": 11,
+      "preserved": 1,
+      "bothDirectionsVerified": true,
+      "bridgePassesForReturn": 2,
+      "quietAfterSync": true,
+      "inactiveAfterRevoke": true
     }
   },
   "resumeIsolatedScenariosPassed": 10,
@@ -46,7 +65,9 @@
   "fleet": {
     "activeCards": 4,
     "relayOnline": 4,
-    "relayOffline": 2
+    "relayOffline": 0,
+    "historicalOfflineAbsent": 2,
+    "repeatedChecks": 2
   },
   "postRestartRoundtrip": {
     "profiles": 1,
@@ -290,6 +311,23 @@
       "standalone": true,
       "copiesOfExpectedFiles": 11,
       "installedAutomatically": true
+    },
+    "windowsScopeCheck": {
+      "planExists": false,
+      "enabled": false,
+      "pairedReceipt": null,
+      "pairedInventory": null,
+      "businessFilesConfirmed": 0,
+      "primaryHealthy": true,
+      "testProfileHealthy": true,
+      "settled": true,
+      "issues": 0,
+      "conflicts": 0,
+      "signedCatalog": {
+        "businessFiles": 11,
+        "syntheticMarker": 1,
+        "testProfileIncluded": false
+      }
     }
   }
 }
