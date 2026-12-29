@@ -1,0 +1,64 @@
+{
+  "version": "0.3.4",
+  "testedDevices": [
+    "A",
+    "D"
+  ],
+  "tests": {
+    "passed": 166,
+    "failed": 0,
+    "skipped": 0,
+    "windowsParserPassed": 5,
+    "integrationsPassed": 2,
+    "isolatedUiPauseResume": true
+  },
+  "automatic": {
+    "D_to_A_seconds": 68.3,
+    "A_to_D_seconds": 79.7,
+    "manualSync": false,
+    "restored": true,
+    "offlineSettingsChecksPassed": [
+      "A",
+      "D"
+    ],
+    "projectFilesChanged": false,
+    "primarySettingsUnchanged": true,
+    "issues": 0
+  },
+  "git": {
+    "signedBy": [
+      "A",
+      "D",
+      "A"
+    ],
+    "entries": 1,
+    "recipients": 2,
+    "oneCiphertextPerCommit": true,
+    "primaryAbsent": true,
+    "valuesMatch": true
+  },
+  "temporaryProbe": {
+    "receivedOnD": 2,
+    "publishedByD": 1,
+    "filledOnD": 2,
+    "preservedOnD": 1,
+    "verificationWindowSeconds": 13.647,
+    "cleaned": true
+  },
+  "windows": {
+    "businessEnvFilesSynced": 0,
+    "testProfiles": 1,
+    "approved": {
+      "plugin": 1,
+      "skill": 1,
+      "mcp": 1
+    },
+    "desktopTakeover": "untested",
+    "bootPersistence": "untested"
+  },
+  "fleet": {
+    "activeCards": 4,
+    "relayOnline": 4,
+    "relayOffline": 2
+  }
+}
