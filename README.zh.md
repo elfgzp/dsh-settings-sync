@@ -167,6 +167,8 @@ SSH agent、`credential.helper` 原样生效。推论也如实相告——如果
 
 ## 验收报告
 
+[0.3.3 本机授权、暂停及撤销的测试与截图](docs/reports/0.3.3/README.md)
+
 [0.3.2 加密环境文件同步、跨仓实测与设备清单](docs/reports/0.3.2/README.md)
 
 [0.3.1 多设备同步实测、界面截图与适用范围](docs/reports/0.3.1/README.md)

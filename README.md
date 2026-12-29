@@ -196,6 +196,8 @@ Host owns the filesystem, the repository, and the restore points.
 
 ## Acceptance reports
 
+[0.3.3 on-device consent tests and screenshots (Chinese)](docs/reports/0.3.3/README.md)
+
 [0.3.2 encrypted environment sync and cross-repository acceptance tests (Chinese)](docs/reports/0.3.2/README.md)
 
 [0.3.1 multi-device sync tests, screenshots, and limitations (Chinese)](docs/reports/0.3.1/README.md)

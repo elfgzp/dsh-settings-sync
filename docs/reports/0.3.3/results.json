@@ -1,0 +1,45 @@
+{
+  "tested_build": "0.3.3",
+  "tests": {
+    "passed": 157,
+    "failed": 0,
+    "skipped": 0,
+    "integration_scenarios": 2
+  },
+  "windows": {
+    "installed_version": "0.3.3",
+    "isolated_consent_tests_passed": 11,
+    "production_scope_installed": false,
+    "environment_enabled": false,
+    "native_user_approval_exercised": false,
+    "environment_items": 0
+  },
+  "isolated_ui": {
+    "synthetic_data": true,
+    "temporary_local_repositories": true,
+    "simulated_local_confirmation": true,
+    "web_confirmation_rejected_http": 400,
+    "transitions": [
+      {
+        "action": "grant",
+        "state": "active",
+        "active_files": 3
+      },
+      {
+        "action": "pause",
+        "state": "paused",
+        "active_files": 0
+      },
+      {
+        "action": "resume",
+        "state": "active",
+        "active_files": 3
+      },
+      {
+        "action": "revoke",
+        "state": "revoked",
+        "active_files": 0
+      }
+    ]
+  }
+}
