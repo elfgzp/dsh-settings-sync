@@ -1,0 +1,44 @@
+{
+  "version": "0.3.5",
+  "tests": {
+    "passed": 171,
+    "failed": 0,
+    "skipped": 0,
+    "integrationsPassed": 2,
+    "windowsOfflinePassed": 5,
+    "isolatedUiPauseResume": true
+  },
+  "windows": {
+    "installedCopies": 2,
+    "desktopTakeover": true,
+    "desktopHeartbeatIntervalSeconds": 67.044,
+    "desktopVerifiedPasses": 2,
+    "web": "active",
+    "timer": "registered",
+    "isolatedCordis": "4.2.1",
+    "postRestartGui": "unverified",
+    "worker": "standby",
+    "lastIssues": 0,
+    "hotReloadConfirmed": false,
+    "workerPreservedOnInstall": true,
+    "businessFilesSynced": 0,
+    "testProfiles": 1,
+    "bootPersistence": "untested"
+  },
+  "handoffLab": {
+    "platform": "macOS",
+    "host": "Web",
+    "isolated": true,
+    "intervalSeconds": 15,
+    "workerFirstPass": true,
+    "hostPassesBeforeStop": 2,
+    "standbyNoExtraReceipt": true,
+    "workerResumedAfterMs": 41696,
+    "hostReacquired": true
+  },
+  "fleet": {
+    "activeCards": 4,
+    "relayOnline": 4,
+    "relayOffline": 2
+  }
+}

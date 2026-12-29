@@ -196,6 +196,8 @@ Host owns the filesystem, the repository, and the restore points.
 
 ## Acceptance reports
 
+[0.3.5 Host activation and standby worker checks (Chinese)](docs/reports/0.3.5/README.md)
+
 [0.3.4 Windows test profile sync, device coverage and screenshots (Chinese)](docs/reports/0.3.4/README.md)
 
 [0.3.3 on-device consent tests and screenshots (Chinese)](docs/reports/0.3.3/README.md)
