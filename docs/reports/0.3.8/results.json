@@ -1,0 +1,70 @@
+{
+  "version": "0.3.8",
+  "tests": {
+    "passed": 206,
+    "failed": 0,
+    "skipped": 0,
+    "isolatedIntegrationsPassed": 3,
+    "windowsOfflinePassed": 7,
+    "uiFirstPublication": 1
+  },
+  "fleet": [
+    {
+      "device": "A",
+      "method": "HMR",
+      "installedFiles": 33,
+      "hostVersion": "0.3.8",
+      "cycles": 2,
+      "pending": 0,
+      "conflicts": 0,
+      "issues": 0,
+      "localDifferences": 0
+    },
+    {
+      "device": "B",
+      "method": "HMR",
+      "installedFiles": 33,
+      "hostVersion": "0.3.8",
+      "cycles": 2,
+      "pending": 0,
+      "conflicts": 0,
+      "issues": 0,
+      "localDifferences": 3
+    },
+    {
+      "device": "C",
+      "method": "service restart",
+      "installedFiles": 33,
+      "hostVersion": "0.3.8",
+      "cycles": 2,
+      "pending": 0,
+      "conflicts": 0,
+      "issues": 0,
+      "localDifferences": 4
+    },
+    {
+      "device": "D",
+      "method": "desktop restart",
+      "installedFiles": 66,
+      "hostVersion": "0.3.8",
+      "cycles": 2,
+      "pending": 0,
+      "conflicts": 0,
+      "issues": 0,
+      "businessFilesEnrolled": 0
+    }
+  ],
+  "registry": {
+    "cloudActive": 4,
+    "relayOnline": 4,
+    "historicalMissing": 2
+  },
+  "auditBeforeUpgrade": {
+    "packages": 56,
+    "installations": 169,
+    "shared": 41,
+    "versionDifferences": 16,
+    "commitDifferences": 8,
+    "gitSubdirectoryDifferences": 2
+  }
+}

@@ -1,5 +1,9 @@
 # dsh-settings-sync
 
+[0.3.8 Git plugin sources and deployment report (Chinese)](docs/reports/0.3.8/README.md)
+
+The public default branch still contains the 0.1.1 implementation. Newer validation reports describe separately maintained private builds.
+
 Back up and restore **every** DeepSeek Harness setting through a private Git
 repository you own — profile configuration, per-plugin settings, skills,
 installed plugins, and MCP servers. Push from one machine, restore on another,

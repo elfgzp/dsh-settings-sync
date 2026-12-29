@@ -1,5 +1,9 @@
 # 设置同步（dsh-settings-sync）
 
+[0.3.8 插件来源、仓库核对与四端验收](docs/reports/0.3.8/README.md)
+
+公开默认分支的实现仍为 0.1.1。新版验收使用单独维护的私有源码。
+
 把 **DeepSeek Harness 的全部设置**通过一个你自己的私有 Git 仓库做备份与恢复——profile 配置、各插件设置、skills、已安装插件、MCP 服务。一台机器推送，另一台机器恢复；覆盖之前一定先留恢复点。
 
 [English](README.md)
