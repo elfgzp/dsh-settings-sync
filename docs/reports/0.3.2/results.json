@@ -1,0 +1,54 @@
+{
+  "version": "0.3.2",
+  "active": 4,
+  "offline_registrations": 2,
+  "tests": {
+    "passed": 146,
+    "failed": 0,
+    "skipped": 0,
+    "integration_scenarios": 2
+  },
+  "hardware": {
+    "business_files": {
+      "A": 11,
+      "B": 11,
+      "C": 11,
+      "D": 0
+    },
+    "retained_local_differences": {
+      "A": 0,
+      "B": 3,
+      "C": 4
+    },
+    "D_environment": "disabled, not tested",
+    "synthetic_sends_seconds": [
+      {
+        "C_to_A": 121.1
+      },
+      {
+        "A_to_B": 83.0,
+        "A_to_C": 101.1
+      },
+      {
+        "C_via_second_repository_to_A": 62.3,
+        "C_via_second_repository_to_B": 85.6
+      }
+    ]
+  },
+  "verified": {
+    "primaryAndMirrorIdentical": true,
+    "business": 11,
+    "synthetic": 1,
+    "reviews": 4,
+    "envInReviews": 0,
+    "pairedOnlyOnInternal": true,
+    "envRevisions": 4,
+    "independentRoot": true,
+    "onlyCiphertextFile": true,
+    "signaturesAndParentsVerified": true
+  },
+  "isolated_ui": {
+    "pause_resume_persisted": true,
+    "synthetic_files": 2
+  }
+}
