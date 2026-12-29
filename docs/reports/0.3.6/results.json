@@ -46,5 +46,47 @@
     "activeCards": 4,
     "relayOnline": 4,
     "relayOffline": 2
+  },
+  "postRestartRoundtrip": {
+    "profiles": 1,
+    "businessFilesOnWindows": 0,
+    "timersOnly": true,
+    "windowsToMacOS": {
+      "sendSeconds": 32.9,
+      "totalSeconds": 75.3
+    },
+    "macOSToWindows": {
+      "sendSeconds": 66.8,
+      "totalSeconds": 85.0
+    },
+    "restoredByteForByte": true,
+    "macProjectReadback": true,
+    "macNextCycleQuiet": true,
+    "signedHistory": {
+      "signedBy": [
+        "A",
+        "D",
+        "A",
+        "D",
+        "A"
+      ],
+      "entries": 1,
+      "recipients": 2,
+      "oneCiphertextPerCommit": true,
+      "primaryAbsent": true,
+      "valuesMatch": true
+    },
+    "approvedRecordCountByCategory": {
+      "plugin": 1,
+      "skill": 1,
+      "mcp": 1
+    },
+    "approvedVersionCountByCategory": {
+      "plugin": 1,
+      "skill": 3,
+      "mcp": 2
+    },
+    "windowsProjectReadback": true,
+    "windowsNextCycleQuiet": true
   }
 }
