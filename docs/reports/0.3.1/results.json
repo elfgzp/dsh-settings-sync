@@ -1,0 +1,94 @@
+{
+  "tested_build": "0.3.1",
+  "relative_time_origin": "D edits Skill and MCP",
+  "observations": {
+    "A": {
+      "seconds_from_edit": 50,
+      "local_sent": 0,
+      "applied": 2,
+      "mcp_checks_passed": 2,
+      "skill_matches": true,
+      "protected_links": 0
+    },
+    "B": {
+      "seconds_from_edit": 75,
+      "local_sent": 0,
+      "applied": 2,
+      "mcp_checks_passed": 2,
+      "skill_matches": true,
+      "protected_links": 1
+    },
+    "C": {
+      "seconds_from_edit": 53,
+      "local_sent": 0,
+      "applied": 2,
+      "mcp_checks_passed": 2,
+      "skill_matches": true,
+      "protected_links": 0
+    },
+    "D": {
+      "seconds_from_edit": 40,
+      "local_sent": 2,
+      "applied": 0,
+      "mcp_checks_passed": 2,
+      "skill_matches": true,
+      "protected_links": 0
+    }
+  },
+  "automation": {
+    "deployed": {
+      "tests": 134,
+      "pass": 134,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "including_review_helper": {
+      "tests": 139,
+      "pass": 139,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "isolated_two_clients": {
+    "releases": [
+      "0.9.1",
+      "0.9.2"
+    ],
+    "received": [
+      4,
+      4
+    ],
+    "quiet_rescan": {
+      "sent": 0,
+      "applied": 0,
+      "conflicts": 0
+    }
+  },
+  "isolated_three_clients": {
+    "quiet_clients": 3,
+    "unchanged_branches": 3,
+    "separate_recipients": true
+  },
+  "repositories": {
+    "full_catalogs_match": true,
+    "distinct_root": true,
+    "reviewed_revisions": 4,
+    "all_records_approved": true,
+    "reviewed_env_records": 0,
+    "recipient_counts": [
+      3,
+      3,
+      2
+    ],
+    "unchanged_at_recheck": true
+  },
+  "isolated_ui": {
+    "pause_and_resume_verified": true,
+    "conflicts_before": 1,
+    "conflicts_after": 0,
+    "mirror_selection_verified": true,
+    "merge_parents": 2
+  }
+}

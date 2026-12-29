@@ -194,6 +194,10 @@ Host owns the filesystem, the repository, and the restore points.
 | `lib/engine.js` | Serialized sync engine: push, pull, preview, recover |
 | `client.js` | Settings page and the first-run dialog |
 
+## Acceptance reports
+
+[0.3.1 multi-device sync tests, screenshots, and limitations (Chinese)](docs/reports/0.3.1/README.md)
+
 ## License
 
 MIT

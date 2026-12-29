@@ -165,6 +165,10 @@ SSH agent、`credential.helper` 原样生效。推论也如实相告——如果
 | `lib/engine.js` | 串行同步引擎：推送、恢复、预览、回滚 |
 | `client.js` | 设置页与首次启动对话框 |
 
+## 验收报告
+
+[0.3.1 多设备同步实测、界面截图与适用范围](docs/reports/0.3.1/README.md)
+
 ## 许可
 
 MIT
