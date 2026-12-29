@@ -88,5 +88,86 @@
     },
     "windowsProjectReadback": true,
     "windowsNextCycleQuiet": true
+  },
+  "acknowledgements": {
+    "basis": "Signed catalogs matched to acknowledged IDs and revisions. Non-environment baseline digests checked for those IDs.",
+    "contentEqualityTestedAcrossAllDevices": false,
+    "devices": [
+      {
+        "device": "A",
+        "branchMatched": true,
+        "observedRevisions": {
+          "plugin": 1,
+          "skill": 2,
+          "mcp": 1,
+          "env": 12
+        },
+        "publishedRevisions": {
+          "plugin": 1,
+          "skill": 2,
+          "mcp": 1,
+          "env": 12
+        },
+        "preservedDifferences": 0
+      },
+      {
+        "device": "B",
+        "branchMatched": true,
+        "observedRevisions": {
+          "plugin": 1,
+          "skill": 1,
+          "mcp": 1,
+          "env": 12
+        },
+        "publishedRevisions": {
+          "plugin": 1,
+          "skill": 2,
+          "mcp": 1,
+          "env": 12
+        },
+        "preservedDifferences": 3
+      },
+      {
+        "device": "C",
+        "branchMatched": true,
+        "observedRevisions": {
+          "plugin": 1,
+          "skill": 2,
+          "mcp": 1,
+          "env": 12
+        },
+        "publishedRevisions": {
+          "plugin": 1,
+          "skill": 2,
+          "mcp": 1,
+          "env": 12
+        },
+        "preservedDifferences": 4
+      },
+      {
+        "device": "D",
+        "branchMatched": true,
+        "observedRevisions": {
+          "plugin": 1,
+          "skill": 1,
+          "mcp": 1,
+          "env": 0
+        },
+        "publishedRevisions": {
+          "plugin": 1,
+          "skill": 1,
+          "mcp": 1,
+          "env": 0
+        },
+        "preservedDifferences": null
+      }
+    ],
+    "environmentPlaintextCompared": false,
+    "protectedSkill": {
+      "device": "B",
+      "managedOutsideSync": true,
+      "dirtyWorktree": true,
+      "applied": false
+    }
   }
 }
