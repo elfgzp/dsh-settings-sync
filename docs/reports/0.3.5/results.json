@@ -40,5 +40,47 @@
     "activeCards": 4,
     "relayOnline": 4,
     "relayOffline": 2
+  },
+  "repositoryVerification": {
+    "primary": {
+      "private": true,
+      "collaborators": 1,
+      "ownerOnly": true
+    },
+    "secondary": {
+      "private": true,
+      "membersIncludingInherited": 1,
+      "ownerOnly": true
+    },
+    "mainTips": {
+      "itemsEqual": true,
+      "recipients": [
+        3,
+        3
+      ],
+      "businessFiles": 11,
+      "testFile": 1
+    },
+    "pairedEnvironment": {
+      "branchOnlyOnSecondary": true,
+      "versions": 4,
+      "recipientsPerVersion": 2,
+      "oneCiphertextPerVersion": true,
+      "matchingItemsAtTip": 12
+    },
+    "reviewedSettings": {
+      "versions": 4,
+      "environmentRecords": 0,
+      "recipientsAtTip": 2
+    },
+    "signaturesAndParentsVerified": true
+  },
+  "retestSubset": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
   }
 }
