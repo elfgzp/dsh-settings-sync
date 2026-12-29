@@ -40,7 +40,8 @@
     "interruptedCount": null,
     "postRestartGui": "verified",
     "nativeEditorOpened": false,
-    "permissionsChanged": false
+    "permissionsChanged": false,
+    "observation": "Initial Windows installation. See latestFleet for subsequent restart and task counts."
   },
   "fleet": {
     "activeCards": 4,
@@ -87,7 +88,8 @@
       "mcp": 2
     },
     "windowsProjectReadback": true,
-    "windowsNextCycleQuiet": true
+    "windowsNextCycleQuiet": true,
+    "observation": "Earlier round with different host versions. The same-version test is in latestFleet."
   },
   "acknowledgements": {
     "basis": "Signed catalogs matched to acknowledged IDs and revisions. Non-environment baseline digests checked for those IDs.",
@@ -168,6 +170,126 @@
       "managedOutsideSync": true,
       "dirtyWorktree": true,
       "applied": false
+    },
+    "observation": "Before fleet rollout and local development link migration. See latestFleet for subsequent results."
+  },
+  "latestFleet": {
+    "devices": [
+      {
+        "device": "A",
+        "version": "0.3.6",
+        "matchesPublishedBranch": true,
+        "seen": 16,
+        "published": 16,
+        "plugin": 1,
+        "skill": 2,
+        "mcp": 1,
+        "env": 12,
+        "preserved": 0,
+        "settled": true,
+        "awaiting": 0
+      },
+      {
+        "device": "B",
+        "version": "0.3.6",
+        "matchesPublishedBranch": true,
+        "seen": 16,
+        "published": 16,
+        "plugin": 1,
+        "skill": 2,
+        "mcp": 1,
+        "env": 12,
+        "preserved": 3,
+        "settled": true,
+        "awaiting": 0
+      },
+      {
+        "device": "C",
+        "version": "0.3.6",
+        "matchesPublishedBranch": true,
+        "seen": 16,
+        "published": 16,
+        "plugin": 1,
+        "skill": 2,
+        "mcp": 1,
+        "env": 12,
+        "preserved": 4,
+        "settled": true,
+        "awaiting": 0
+      },
+      {
+        "device": "D",
+        "version": "0.3.6",
+        "matchesPublishedBranch": true,
+        "seen": 3,
+        "published": 3,
+        "plugin": 1,
+        "skill": 1,
+        "mcp": 1,
+        "env": 0,
+        "preserved": null,
+        "settled": true,
+        "awaiting": 0
+      }
+    ],
+    "roundtrip": {
+      "WindowsToMacOSSeconds": 121.6,
+      "macOSToWindowsSeconds": 68.9,
+      "revisionsVerified": 7,
+      "signedBy": [
+        "A",
+        "D",
+        "A",
+        "D",
+        "A",
+        "D",
+        "A"
+      ],
+      "recipients": 2,
+      "timerOnly": true
+    },
+    "signedCatalogsEqual": true,
+    "environmentPlaintextCompared": false,
+    "additionalWindowsSkill": {
+      "version": "1.4.22",
+      "filesChecked": 11,
+      "unchangedFromUpstream": 10,
+      "locallyMerged": 1,
+      "existingBackupsRetained": 4,
+      "conflicts": 0,
+      "channel": "separate installation"
+    },
+    "resume": {
+      "A": {
+        "interrupted": 1,
+        "resumed": 1,
+        "failed": 0
+      },
+      "B": {
+        "marked": 0,
+        "resumed": 0,
+        "pending": 0,
+        "stableAfterSeconds": 70,
+        "concurrency": 1,
+        "appReopened": true,
+        "additionalParentProcessCheck": "unavailable"
+      },
+      "C": {
+        "marked": 0,
+        "resumed": 0
+      },
+      "D": {
+        "marked": 0,
+        "resumed": 0
+      }
+    },
+    "windowsProgramFilesVerified": 60,
+    "skillOnB": {
+      "developmentTreeChanged": false,
+      "linkBackedUp": true,
+      "standalone": true,
+      "copiesOfExpectedFiles": 11,
+      "installedAutomatically": true
     }
   }
 }
