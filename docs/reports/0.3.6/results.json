@@ -1,0 +1,50 @@
+{
+  "version": "0.3.6",
+  "tests": {
+    "passed": 186,
+    "failed": 0,
+    "skipped": 0,
+    "integrationsPassed": 2,
+    "windowsOfflinePassed": 23,
+    "windowsAdditionalPathTest": 1,
+    "windowsScriptsParsed": 2,
+    "isolatedUi": {
+      "backend": "DSH Web",
+      "windowsAvailabilitySimulated": true,
+      "cancelResponseSimulated": true,
+      "emptyRequest": true,
+      "configUnchanged": true
+    }
+  },
+  "resumeIsolatedScenariosPassed": 10,
+  "windows": {
+    "installed": "0.3.6",
+    "copies": 2,
+    "loaded": "0.3.6",
+    "configUnchanged": true,
+    "businessFiles": 0,
+    "testProfiles": 1,
+    "buttonOnLiveDesktop": "seen",
+    "issueCount": 0,
+    "conflictCount": 0,
+    "timer": "registered",
+    "web": "active",
+    "desktopPasses": 2,
+    "resumeSummary": "官方组件已热加载并稳定，正常续跑，启动不稳定时先询问。退出时间附近能核实 2 个主会话均已结束，无补发。",
+    "resumeLoaded": true,
+    "resumePolicy": "resume",
+    "unsettledPolicy": "ask",
+    "resumeSettled": true,
+    "checkedCompletedSessions": 2,
+    "manualContinuations": 0,
+    "interruptedCount": null,
+    "postRestartGui": "verified",
+    "nativeEditorOpened": false,
+    "permissionsChanged": false
+  },
+  "fleet": {
+    "activeCards": 4,
+    "relayOnline": 4,
+    "relayOffline": 2
+  }
+}
