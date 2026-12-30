@@ -1,5 +1,7 @@
 # 设置同步（dsh-settings-sync）
 
+[0.3.9 同版本插件自动修复与四端验收](docs/reports/0.3.9/README.md)
+
 [0.3.8 插件来源、仓库核对与四端验收](docs/reports/0.3.8/README.md)
 
 公开默认分支的实现仍为 0.1.1。新版验收使用单独维护的私有源码。

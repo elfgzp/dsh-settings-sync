@@ -1,5 +1,7 @@
 # dsh-settings-sync
 
+[0.3.9 Automatic Git plugin repair and acceptance (Chinese)](docs/reports/0.3.9/README.md)
+
 [0.3.8 Git plugin sources and deployment report (Chinese)](docs/reports/0.3.8/README.md)
 
 The public default branch still contains the 0.1.1 implementation. Newer validation reports describe separately maintained private builds.
