@@ -1,5 +1,7 @@
 # dsh-settings-sync
 
+[0.3.10 GitHub fallback and final device checks (Chinese)](docs/reports/0.3.10/README.md)
+
 [0.3.9 Automatic Git plugin repair and acceptance (Chinese)](docs/reports/0.3.9/README.md)
 
 [0.3.8 Git plugin sources and deployment report (Chinese)](docs/reports/0.3.8/README.md)
