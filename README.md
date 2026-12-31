@@ -45,9 +45,14 @@ homes/dsh/skills/<name>/…     user-level skills under $DSH_HOME
 homes/agents/skills/<name>/…  shared agent skills under $DSH_AGENTS_HOME
 ```
 
-And what deliberately does **not**:
+New backups use the generic Git identity `DSH Settings Sync <settings-sync@example.invalid>`.
+The commit name and email can be set in the plugin. An identity saved on a previous
+version still takes precedence. Review both fields before the next backup.
 
-- **Credentials.** `~/.dsh/.credentials.yaml`, `tencent-intranet-auth.json`,
+Provider usage logs matching `*-usage-samples.json` in the DSH home directory stay local.
+The following items also stay on the device.
+
+- **Credentials.** `~/.dsh/.credentials.yaml`, `*-auth.json`,
   `.env`, `*.pem`, `*.token`, `pairing.json` — excluded by name *and* by content.
   On top of that, live values that appear inside otherwise-synced config — an
   `apiKey:` line in `cordis.patch.yml`, say — are replaced with
@@ -72,13 +77,13 @@ directories — collects to **263 files and 1.4 MB**.
 ## Install
 
 ```bash
-git clone https://github.com/elfgzp/dsh-settings-sync.git ~/Work/Github/dsh-settings-sync
+git clone https://github.com/elfgzp/dsh-settings-sync.git ~/src/dsh-settings-sync
 ```
 
 Then, in DSH, either use **Settings → Plugins → Install**, or from a terminal:
 
 ```
-dsh plugin install ~/Work/Github/dsh-settings-sync
+dsh plugin install ~/src/dsh-settings-sync
 ```
 
 The plugin adds a **Settings Sync** page under **Settings**, and on first launch

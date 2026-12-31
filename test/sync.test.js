@@ -19,6 +19,7 @@ import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
 import { promisify } from 'node:util'
 
+import { isSecretName, isSyncedDshHomeEntry } from '../lib/paths.js'
 import { resolveConfig } from '../lib/config.js'
 import { SyncEngine } from '../lib/engine.js'
 import { Git, normalizeBranch, normalizeRemote, parsePorcelain } from '../lib/git.js'
@@ -27,6 +28,10 @@ import { collectSnapshot, hostProvidedBundles, listRestorePoints, materialize, r
 import { StateStore, normalizeUserConfig, promptPending } from '../lib/state.js'
 
 const run = promisify(execFile)
+// These sample dependency paths never access the developer’s home directory.
+const sampleHome = join(tmpdir(), 'settings-sync-fixture', 'home')
+const localCheckout = 'link:' + join(sampleHome, 'projects', 'dsh-example-review')
+const localArchive = 'file:' + join(sampleHome, 'packages', 'example.tgz')
 
 /** Run one git command in a directory, failing loudly. */
 async function git(cwd, ...args) {
@@ -50,7 +55,7 @@ async function buildWorld() {
   await mkdir(profileDir, { recursive: true })
   await mkdir(join(dshHome, 'skills', 'demo-skill', 'references'), { recursive: true })
   await mkdir(join(agentsHome, 'skills', 'flat-skill'), { recursive: true })
-  await mkdir(join(dshHome, 'gongfeng-mr'), { recursive: true })
+  await mkdir(join(dshHome, 'dsh-example-review'), { recursive: true })
 
   await writeFile(join(profileDir, 'package.json'), `${JSON.stringify({
     name: 'dsh-profile-desktop',
@@ -69,11 +74,11 @@ async function buildWorld() {
   await mkdir(join(agentsHome, 'skills', 'not-a-skill'), { recursive: true })
   await writeFile(join(agentsHome, 'skills', 'not-a-skill', 'readme.md'), 'ignore me\n')
 
-  await writeFile(join(dshHome, 'gongfeng-mr', 'settings.json'), '{"defaultProject":"itfs"}\n')
-  await writeFile(join(dshHome, 'gongfeng-mr', 'cache.json'), '{"huge":"cache"}\n')
+  await writeFile(join(dshHome, 'dsh-example-review', 'settings.json'), '{"defaultProject":"sample"}\n')
+  await writeFile(join(dshHome, 'dsh-example-review', 'cache.json'), '{"huge":"cache"}\n')
   // Credentials and session data: never synced.
   await writeFile(join(dshHome, '.credentials.yaml'), 'records:\n  - secret\n')
-  await writeFile(join(dshHome, 'tencent-intranet-auth.json'), '{"accessToken":"live-token"}\n')
+  await writeFile(join(dshHome, 'example-zone-auth.json'), '{"accessToken":"live-token"}\n')
   await mkdir(join(dshHome, 'sessions'), { recursive: true })
   await writeFile(join(dshHome, 'sessions', 'big.json'), '{"history":true}\n')
 
@@ -103,8 +108,8 @@ describe('config resolution', () => {
   })
 
   it('rejects an unusable repository URL', () => {
-    assert.equal(normalizeRemote('https://github.com/elfgzp/dsh-settings.git'), 'https://github.com/elfgzp/dsh-settings.git')
-    assert.equal(normalizeRemote('git@github.com:elfgzp/dsh-settings.git'), 'git@github.com:elfgzp/dsh-settings.git')
+    assert.equal(normalizeRemote('https://github.com/example/dsh-settings.git'), 'https://github.com/example/dsh-settings.git')
+    assert.equal(normalizeRemote('git@github.com:example/dsh-settings.git'), 'git@github.com:example/dsh-settings.git')
     assert.equal(normalizeRemote('--upload-pack=evil'), undefined)
     assert.equal(normalizeRemote('not a url'), undefined)
   })
@@ -120,8 +125,8 @@ describe('config resolution', () => {
     const config = normalizeUserConfig({})
     assert.equal(config.branch, 'main')
     assert.equal(config.pullPolicy, 'ask')
-    assert.equal(config.gitName, 'Elf')
-    assert.equal(config.gitEmail, 'me@elfgzp.cn')
+    assert.equal(config.gitName, 'DSH Settings Sync')
+    assert.equal(config.gitEmail, 'settings-sync@example.invalid')
     assert.equal(promptPending(config), true)
     assert.equal(promptPending(normalizeUserConfig({ promptVersion: 1 })), false)
   })
@@ -130,11 +135,11 @@ describe('config resolution', () => {
 describe('git plumbing', () => {
   it('parses porcelain v1 -z output', () => {
     // ` M path` (modified), `?? path` (untracked), ` D path` (deleted).
-    const raw = ' M profile/cordis.yml\0?? homes/dsh/gongfeng-mr/settings.json\0 D profile/old.yml\0'
+    const raw = ' M profile/cordis.yml\0?? homes/dsh/dsh-example-review/settings.json\0 D profile/old.yml\0'
     const parsed = parsePorcelain(raw)
     assert.deepEqual(parsed.map((entry) => entry.path), [
       'profile/cordis.yml',
-      'homes/dsh/gongfeng-mr/settings.json',
+      'homes/dsh/dsh-example-review/settings.json',
       'profile/old.yml',
     ])
   })
@@ -161,13 +166,13 @@ describe('snapshot collection', () => {
     assert.ok(targets.includes('homes/dsh/skills/demo-skill/SKILL.md'))
     assert.ok(targets.includes('homes/dsh/skills/demo-skill/references/detail.md'))
     assert.ok(targets.includes('homes/agents/skills/flat-skill/SKILL.md'))
-    assert.ok(targets.includes('homes/dsh/gongfeng-mr/settings.json'))
+    assert.ok(targets.includes('homes/dsh/dsh-example-review/settings.json'))
 
     // Excluded: backups, caches, credentials, session history, non-skills.
     assert.ok(!targets.some((path) => path.includes('.bak')))
     assert.ok(!targets.some((path) => path.includes('cache.json')))
     assert.ok(!targets.some((path) => path.includes('.credentials')))
-    assert.ok(!targets.some((path) => path.includes('tencent-intranet-auth')))
+    assert.ok(!targets.some((path) => path.includes('example-zone-auth')))
     assert.ok(!targets.some((path) => path.includes('sessions/')))
     assert.ok(!targets.some((path) => path.includes('not-a-skill')))
 
@@ -296,7 +301,7 @@ describe('restore point layout', () => {
       const stateDir = world.config.stateDir
       await mkdir(join(stateDir, 'backups'), { recursive: true })
       const state = new StateStore(stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
       const points = await readdir(join(stateDir, 'backups'))
@@ -315,7 +320,7 @@ describe('destructive push guard', () => {
     const world = await buildWorld()
     try {
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       const engine = new SyncEngine({ config: world.config, state })
       const first = await engine.push({})
       assert.equal(first.pushed, true)
@@ -356,7 +361,7 @@ describe('destructive pull guard', () => {
   async function buildLopsidedWorld() {
     const world = await buildWorld()
     const state = new StateStore(world.config.stateDir)
-    await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+    await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
 
     // --- the sparse machine pushes first ---
     const sparseRoot = await mkdtemp(join(tmpdir(), 'settings-sync-sparse-'))
@@ -376,12 +381,12 @@ describe('destructive pull guard', () => {
     // --- this machine: many extra settings the other machine does not have ---
     // The guard's floor is max(8, 50%), so a fixture with a handful of files could
     // never trip it. These are ordinary managed files: per-plugin state under
-    // `~/.dsh/gongfeng-mr/` and extra skills under the shared agents root.
+    // `~/.dsh/dsh-example-review/` and extra skills under the shared agents root.
     const extras = []
     for (let index = 0; index < 14; index += 1) {
       const name = `extra-${String(index).padStart(2, '0')}.json`
-      await writeFile(join(world.dshHome, 'gongfeng-mr', name), `${JSON.stringify({ index })}\n`)
-      extras.push(`homes/dsh/gongfeng-mr/${name}`)
+      await writeFile(join(world.dshHome, 'dsh-example-review', name), `${JSON.stringify({ index })}\n`)
+      extras.push(`homes/dsh/dsh-example-review/${name}`)
     }
     for (let index = 0; index < 6; index += 1) {
       const name = `local-skill-${String(index).padStart(2, '0')}`
@@ -539,13 +544,13 @@ describe('destructive pull guard', () => {
     const world = await buildWorld()
     try {
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
 
       // Add two local-only files: well under the max(8, 50%) floor.
-      await writeFile(join(world.dshHome, 'gongfeng-mr', 'extra-a.json'), '{"a":1}\n')
-      await writeFile(join(world.dshHome, 'gongfeng-mr', 'extra-b.json'), '{"b":2}\n')
+      await writeFile(join(world.dshHome, 'dsh-example-review', 'extra-a.json'), '{"a":1}\n')
+      await writeFile(join(world.dshHome, 'dsh-example-review', 'extra-b.json'), '{"b":2}\n')
 
       const result = await engine.pull({ mode: 'overwrite' })
       assert.equal(result.removed, 2, 'a small, deliberate deletion still goes through')
@@ -568,7 +573,7 @@ describe('secret redaction', () => {
           '    apiKey: sk-test-fixture-not-a-real-key-0001',
           '- id: llm',
           '  config:',
-          '    apiKeyEnv: MINIMAX_CN_API_KEY',
+          '    apiKeyEnv: EXAMPLE_API_KEY',
           '    baseUrl: https://api.example.com/v1',
           '    streaming: true',
           '',
@@ -576,7 +581,7 @@ describe('secret redaction', () => {
       )
       const state = new StateStore(world.config.stateDir)
       await state.writeUserConfig({
-        repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com', redactSecrets: true,
+        repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid', redactSecrets: true,
       })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
@@ -588,7 +593,7 @@ describe('secret redaction', () => {
       assert.ok(!mirrored.includes('sk-test-fixture-not-a-real-key-0001'), 'the live key is not in the snapshot')
       assert.match(mirrored, /apiKey: <redacted by dsh-settings-sync>/)
       // Non-secrets survive verbatim, so the snapshot still describes the config.
-      assert.match(mirrored, /apiKeyEnv: MINIMAX_CN_API_KEY/)
+      assert.match(mirrored, /apiKeyEnv: EXAMPLE_API_KEY/)
       assert.match(mirrored, /baseUrl: https:\/\/api\.example\.com\/v1/)
       assert.match(mirrored, /streaming: true/)
     } finally {
@@ -602,7 +607,7 @@ describe('secret redaction', () => {
       await writeFile(join(world.profileDir, 'cordis.patch.yml'), 'apiKey: sk-abcdef1234567890\n')
       const state = new StateStore(world.config.stateDir)
       await state.writeUserConfig({
-        repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com', redactSecrets: false,
+        repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid', redactSecrets: false,
       })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
@@ -619,7 +624,7 @@ describe('secret redaction', () => {
 
 describe('profile resolution precedence', () => {
   it('prefers the Host-supplied profile facts over the environment', () => {
-    const config = resolveConfig({}, { HOME: '/home/x', DSH_PROFILE_DIR: '/env/profile' }, {
+    const config = resolveConfig({}, { HOME: sampleHome, DSH_PROFILE_DIR: '/env/profile' }, {
       profileDir: '/host/profile',
       dshHome: '/host/.dsh',
     })
@@ -628,15 +633,15 @@ describe('profile resolution precedence', () => {
   })
 
   it('falls back to DSH_PROFILE_DIR when the Host supplies nothing', () => {
-    const config = resolveConfig({}, { HOME: '/home/x', DSH_PROFILE_DIR: '/env/profile' })
+    const config = resolveConfig({}, { HOME: sampleHome, DSH_PROFILE_DIR: '/env/profile' })
     assert.equal(config.profileDir, '/env/profile')
   })
 
   it('never resolves to a bare "default" profile that does not exist', () => {
     // Desktop exports no profile environment at all; the old fallback produced
     // `~/.dsh/profiles/default`, which silently snapshots the wrong tree.
-    const config = resolveConfig({}, { HOME: '/home/x' })
-    assert.notEqual(config.profileDir, '/home/x/.dsh/profiles/default')
+    const config = resolveConfig({}, { HOME: sampleHome })
+    assert.notEqual(config.profileDir, join(sampleHome, '.dsh', 'profiles', 'default'))
     assert.match(config.profileDir, /profiles\/desktop$/)
   })
 })
@@ -650,7 +655,7 @@ describe('redaction is one-way', () => {
       await writeFile(patchPath, `- id: web-search\n  config:\n    apiKey: ${live}\n    model: x\n`)
 
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
 
@@ -680,7 +685,7 @@ describe('redaction is one-way', () => {
         '- id: web-search\n  config:\n    apiKey: sk-live-secret-value-1234567890\n',
       )
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
 
@@ -713,42 +718,42 @@ describe('cross-machine profile manifest merge', () => {
     const incoming = {
       name: 'dsh-profile-desktop',
       dependencies: {
-        'dsh-godot-live': 'link:/Users/gzp/Github/dsh-godot-live', // macOS-only path
-        'dsh-chrome-use': '0.4.1',                                  // portable
+        'dsh-example-preview': 'link:' + join(sampleHome, 'plugins', 'dsh-example-preview'), // source-only path
+        'dsh-example-browser': '0.4.1',                                  // portable
         dshmarket: '^1.73.8',
       },
-      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-chrome-use', 'dsh-godot-live'] } },
+      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-example-browser', 'dsh-example-preview'] } },
     }
     const local = {
       name: 'dsh-profile-web',
       dependencies: {
-        'dsh-gongfeng-mr': 'link:/data/home/elfguan/Work/dsh-gongfeng-mr', // Linux-only path
-        'dsh-settings-sync': 'github:elfgzp/dsh-settings-sync',
+        'dsh-example-review': localCheckout, // target-only path
+        'dsh-settings-sync': 'github:example/dsh-settings-sync',
       },
-      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-gongfeng-mr'] } },
+      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-example-review'] } },
     }
     const merged = mergeManifest({
       incoming,
       local,
-      installed: ['dsh-gongfeng-mr', 'dsh-settings-sync', 'dsh-chrome-use'],
+      installed: ['dsh-example-review', 'dsh-settings-sync', 'dsh-example-browser'],
     })
 
     // Local paths survive verbatim: they are the specs that resolve here.
-    assert.equal(merged.manifest.dependencies['dsh-gongfeng-mr'], 'link:/data/home/elfguan/Work/dsh-gongfeng-mr')
+    assert.equal(merged.manifest.dependencies['dsh-example-review'], localCheckout)
     // The remote's path spec never lands on this machine.
-    assert.equal(merged.manifest.dependencies['dsh-godot-live'], undefined)
+    assert.equal(merged.manifest.dependencies['dsh-example-preview'], undefined)
     // Portable specs come from the snapshot.
-    assert.equal(merged.manifest.dependencies['dsh-chrome-use'], '0.4.1')
+    assert.equal(merged.manifest.dependencies['dsh-example-browser'], '0.4.1')
     // A local-only dependency is kept so it is not silently uninstalled.
-    assert.equal(merged.manifest.dependencies['dsh-settings-sync'], 'github:elfgzp/dsh-settings-sync')
+    assert.equal(merged.manifest.dependencies['dsh-settings-sync'], 'github:example/dsh-settings-sync')
     // The local profile name wins.
     assert.equal(merged.manifest.name, 'dsh-profile-web')
 
     const bundles = merged.manifest.dsh.profile.bundles
-    assert.ok(bundles.includes('dsh-chrome-use'))
-    assert.ok(bundles.includes('dsh-gongfeng-mr'), 'an installed local bundle is kept')
-    assert.ok(!bundles.includes('dsh-godot-live'), 'an uninstalled bundle is skipped')
-    assert.ok(merged.notes.some((note) => note.includes('dsh-godot-live')))
+    assert.ok(bundles.includes('dsh-example-browser'))
+    assert.ok(bundles.includes('dsh-example-review'), 'an installed local bundle is kept')
+    assert.ok(!bundles.includes('dsh-example-preview'), 'an uninstalled bundle is skipped')
+    assert.ok(merged.notes.some((note) => note.includes('dsh-example-preview')))
   })
 
   it('drops path specs onto a genuinely fresh machine', async () => {
@@ -779,34 +784,34 @@ describe('cross-machine profile manifest merge', () => {
       await writeFile(join(world.profileDir, 'package.json'), `${JSON.stringify({
         name: 'dsh-profile-desktop',
         dependencies: {
-          'dsh-settings-sync': 'link:/Users/gzp/Work/Github/dsh-settings-sync',
-          'dsh-chrome-use': '0.4.1',
+          'dsh-settings-sync': 'link:' + join(sampleHome, 'plugins', 'dsh-settings-sync'),
+          'dsh-example-browser': '0.4.1',
         },
-        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-settings-sync', 'dsh-chrome-use'] } },
+        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-settings-sync', 'dsh-example-browser'] } },
       }, null, 2)}\n`)
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
 
-      // Local machine has its own plugin and no dsh-chrome-use.
-      await mkdir(join(world.profileDir, 'node_modules', 'dsh-gongfeng-mr'), { recursive: true })
+      // Local machine has its own plugin and no dsh-example-browser.
+      await mkdir(join(world.profileDir, 'node_modules', 'dsh-example-review'), { recursive: true })
       await writeFile(join(world.profileDir, 'package.json'), `${JSON.stringify({
         name: 'dsh-profile-web',
-        dependencies: { 'dsh-gongfeng-mr': 'link:/data/home/elfguan/Work/dsh-gongfeng-mr' },
-        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-gongfeng-mr'] } },
+        dependencies: { 'dsh-example-review': localCheckout },
+        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-example-review'] } },
       }, null, 2)}\n`)
 
       await engine.pull({ mode: 'overwrite' })
       const after = JSON.parse(await readFile(join(world.profileDir, 'package.json'), 'utf8'))
 
       assert.equal(after.name, 'dsh-profile-web')
-      assert.equal(after.dependencies['dsh-gongfeng-mr'], 'link:/data/home/elfguan/Work/dsh-gongfeng-mr')
+      assert.equal(after.dependencies['dsh-example-review'], localCheckout)
       // A restore keeps a portable, declared bundle even before pnpm install
       // runs — the caller installs it immediately after the merge.
-      assert.ok(after.dependencies['dsh-chrome-use'] === '0.4.1', 'portable dependency was merged')
-      assert.ok(after.dsh.profile.bundles.includes('dsh-chrome-use'), 'declared portable bundle was kept for install')
-      assert.ok(after.dsh.profile.bundles.includes('dsh-gongfeng-mr'))
+      assert.ok(after.dependencies['dsh-example-browser'] === '0.4.1', 'portable dependency was merged')
+      assert.ok(after.dsh.profile.bundles.includes('dsh-example-browser'), 'declared portable bundle was kept for install')
+      assert.ok(after.dsh.profile.bundles.includes('dsh-example-review'))
     } finally {
       await rm(world.root, { recursive: true, force: true })
     }
@@ -825,12 +830,12 @@ describe('non-directory path specs never reach git', () => {
     await mkdir(repoDir, { recursive: true })
     await writeFile(join(repoDir, 'package.json'), '{"name":"repo-pkg","version":"1.0.0"}\n')
     await git(repoDir, 'init', '-q')
-    await git(repoDir, 'remote', 'add', 'origin', 'https://github.com/elfgzp/repo-pkg.git')
+    await git(repoDir, 'remote', 'add', 'origin', 'https://github.com/example/repo-pkg.git')
     return { root, profileDir, tarball, repoDir }
   }
 
   it('treats a file: tarball as local-only instead of spawning git in it', async () => {
-    // The devcloud crash: `file:` names a packed artifact, not a working tree.
+    // The CLI crash: `file:` names a packed artifact, not a working tree.
     // `execFile` with that file as `cwd` throws ENOTDIR **synchronously**, so the
     // child-process error callback never runs and the throw escapes the helper.
     const scratch = await buildScratch()
@@ -888,7 +893,7 @@ describe('non-directory path specs never reach git', () => {
       const outcome = await resolveDependencySpec('dsh-repo', `link:${scratch.repoDir}`, scratch.profileDir)
       assert.equal(outcome.portable, true)
       assert.equal(outcome.source, 'git-remote')
-      assert.equal(outcome.spec, 'github:elfgzp/repo-pkg')
+      assert.equal(outcome.spec, 'github:example/repo-pkg')
 
       // Both kinds side by side in one manifest: each is handled on its own.
       const result = await makePortableManifest({
@@ -901,7 +906,7 @@ describe('non-directory path specs never reach git', () => {
           },
         },
       })
-      assert.deepEqual(result.resolved, { 'dsh-repo': 'github:elfgzp/repo-pkg' })
+      assert.deepEqual(result.resolved, { 'dsh-repo': 'github:example/repo-pkg' })
       assert.deepEqual(result.localOnly, ['dsh-x'])
     } finally {
       await rm(scratch.root, { recursive: true, force: true })
@@ -958,7 +963,7 @@ describe('portable manifest result shape', () => {
   it('returns a complete shape on the normal path too', async () => {
     const { makePortableManifest } = await import('../lib/plugins.js')
     const result = await makePortableManifest({
-      manifest: { name: 'p', dependencies: { 'dsh-x': 'github:elfgzp/dsh-x' } },
+      manifest: { name: 'p', dependencies: { 'dsh-x': 'github:example/dsh-x' } },
       profileDir: '/tmp/x',
     })
     assertCompleteShape(result)
@@ -1000,12 +1005,12 @@ describe('portable manifest result shape', () => {
 describe('portable plugin sources (the cross-machine root cause)', () => {
   it('turns a link: git working tree into an installable spec', async () => {
     const { resolveDependencySpec, portableSpecFromRemote, isPathSpec } = await import('../lib/plugins.js')
-    assert.equal(isPathSpec('link:/Users/gzp/Work/x'), true)
-    assert.equal(isPathSpec('github:elfgzp/x'), false)
-    assert.equal(portableSpecFromRemote('https://github.com/elfgzp/dsh-llm-minimax.git'), 'github:elfgzp/dsh-llm-minimax')
+    assert.equal(isPathSpec('link:' + join(sampleHome, 'plugins', 'example-path')), true)
+    assert.equal(isPathSpec('github:example/x'), false)
+    assert.equal(portableSpecFromRemote('https://github.com/example/dsh-example-provider.git'), 'github:example/dsh-example-provider')
     assert.equal(
-      portableSpecFromRemote('git@git.woa.com:elfguan/dsh-devops-pipeline.git'),
-      'git+ssh://git@git.woa.com/elfguan/dsh-devops-pipeline.git',
+      portableSpecFromRemote('git@git.example.invalid:example/dsh-example-pipeline.git'),
+      'git+ssh://git@git.example.invalid/example/dsh-example-pipeline.git',
     )
     // A directory that is not a git repo stays local.
     const local = await resolveDependencySpec('x', 'link:/nonexistent/path', '/tmp')
@@ -1014,7 +1019,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
   })
 
   it('refuses to turn monorepo subpackages into one shared git URL', async () => {
-    // The devcloud startup failure, reproduced: a repo whose root is a private
+    // The CLI startup failure, reproduced: a repo whose root is a private
     // monorepo and whose `packages/*` are the real plugin bundles. Every one of
     // them reports the *same* `git remote get-url origin`, so emitting that URL
     // per package installs the repo root twice — a manifest with no `dsh.bundle`
@@ -1034,7 +1039,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
         name: 'my-monorepo', version: '1.0.0', private: true,
       }, null, 2)}\n`)
       await git(repoDir, 'init', '-q')
-      await git(repoDir, 'remote', 'add', 'origin', 'https://github.com/elfgzp/dsh-itfs-workbench.git')
+      await git(repoDir, 'remote', 'add', 'origin', 'https://github.com/example/dsh-example-workbench.git')
 
       // A normal standalone repo package: this one MUST still become portable.
       const standalone = join(root, 'standalone')
@@ -1044,7 +1049,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
         dsh: { bundle: { patch: './cordis.patch.yml' } },
       }, null, 2)}\n`)
       await git(standalone, 'init', '-q')
-      await git(standalone, 'remote', 'add', 'origin', 'https://github.com/elfgzp/standalone.git')
+      await git(standalone, 'remote', 'add', 'origin', 'https://github.com/example/standalone.git')
 
       const { makePortableManifest } = await import('../lib/plugins.js')
       const outcome = await makePortableManifest({
@@ -1076,8 +1081,8 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
 
       // The standalone package is still made portable — the fix must not disable
       // the feature it is repairing.
-      assert.equal(outcome.manifest.dependencies['standalone-plugin'], 'github:elfgzp/standalone')
-      assert.deepEqual(outcome.resolved, { 'standalone-plugin': 'github:elfgzp/standalone' })
+      assert.equal(outcome.manifest.dependencies['standalone-plugin'], 'github:example/standalone')
+      assert.deepEqual(outcome.resolved, { 'standalone-plugin': 'github:example/standalone' })
       // Two subpackages of one repo never reach the collision stage, because the
       // subdirectory check already demoted them.
       assert.deepEqual(outcome.collisions, [])
@@ -1098,7 +1103,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
         await mkdir(dir, { recursive: true })
         await writeFile(join(dir, 'package.json'), `${JSON.stringify({ name, version: '1.0.0' })}\n`)
         await git(dir, 'init', '-q')
-        await git(dir, 'remote', 'add', 'origin', 'https://github.com/elfgzp/one-repo.git')
+        await git(dir, 'remote', 'add', 'origin', 'https://github.com/example/one-repo.git')
         dirs.push(dir)
       }
 
@@ -1111,7 +1116,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
         },
       })
 
-      assert.deepEqual(outcome.collisions, ['github:elfgzp/one-repo'])
+      assert.deepEqual(outcome.collisions, ['github:example/one-repo'])
       assert.deepEqual(outcome.resolved, {}, 'neither loser is reported as resolved')
       assert.deepEqual(outcome.localOnly.sort(), ['alpha', 'beta'])
       // The original link specs are restored, not left as the shared URL.
@@ -1130,7 +1135,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
       await mkdir(pluginDir, { recursive: true })
       await writeFile(join(pluginDir, 'package.json'), '{"name":"my-plugin","version":"1.0.0"}\n')
       await git(pluginDir, 'init', '-q')
-      await git(pluginDir, 'remote', 'add', 'origin', 'https://github.com/elfgzp/my-plugin.git')
+      await git(pluginDir, 'remote', 'add', 'origin', 'https://github.com/example/my-plugin.git')
 
       const manifest = JSON.parse(await readFile(join(world.profileDir, 'package.json'), 'utf8'))
       manifest.dependencies['my-plugin'] = `link:${pluginDir}`
@@ -1143,7 +1148,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
 
       const snapshot = JSON.parse(await readFile(join(scratch, 'profile', 'package.json'), 'utf8'))
       assert.ok(!String(snapshot.dependencies['my-plugin']).includes(world.root), 'no absolute source-machine path in the snapshot')
-      assert.equal(snapshot.dependencies['my-plugin'], 'github:elfgzp/my-plugin')
+      assert.equal(snapshot.dependencies['my-plugin'], 'github:example/my-plugin')
       // The real profile file is untouched.
       const real = JSON.parse(await readFile(join(world.profileDir, 'package.json'), 'utf8'))
       assert.equal(real.dependencies['my-plugin'], `link:${pluginDir}`)
@@ -1157,39 +1162,39 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
     const incoming = {
       name: 'dsh-profile-desktop',
       dependencies: {
-        'dsh-llm-minimax': 'github:elfgzp/dsh-llm-minimax',
-        'dsh-devops-pipeline': 'git+ssh://git@git.woa.com/elfguan/dsh-devops-pipeline.git',
-        '@local/dsh-mcp-intranet': 'link:/Users/gzp/.local/share/dsh-bundles/mcp-intranet',
+        'dsh-example-provider': 'github:example/dsh-example-provider',
+        'dsh-example-pipeline': 'git+ssh://git@git.example.invalid/example/dsh-example-pipeline.git',
+        '@local/dsh-example-local': 'link:' + join(sampleHome, 'plugins', 'example-local'),
       },
-      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-llm-minimax', 'dsh-devops-pipeline'] } },
+      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-example-provider', 'dsh-example-pipeline'] } },
     }
     const local = {
       name: 'dsh-profile-web',
-      dependencies: { 'dsh-gongfeng-mr': 'link:/data/home/elfguan/Work/dsh-gongfeng-mr' },
-      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-gongfeng-mr'] } },
+      dependencies: { 'dsh-example-review': localCheckout },
+      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-example-review'] } },
     }
     // The target machine has just installed the portable deps.
     const merged = mergeManifest({
       incoming, local,
-      installed: ['dsh-llm-minimax', 'dsh-devops-pipeline', 'dsh-gongfeng-mr'],
+      installed: ['dsh-example-provider', 'dsh-example-pipeline', 'dsh-example-review'],
     })
-    assert.equal(merged.manifest.dependencies['dsh-llm-minimax'], 'github:elfgzp/dsh-llm-minimax')
-    assert.equal(merged.manifest.dependencies['dsh-gongfeng-mr'], 'link:/data/home/elfguan/Work/dsh-gongfeng-mr')
+    assert.equal(merged.manifest.dependencies['dsh-example-provider'], 'github:example/dsh-example-provider')
+    assert.equal(merged.manifest.dependencies['dsh-example-review'], localCheckout)
     // The no-git local bundle is not expected to resolve here.
-    assert.equal(merged.manifest.dependencies['@local/dsh-mcp-intranet'], undefined)
-    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-llm-minimax'))
-    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-devops-pipeline'))
-    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-gongfeng-mr'))
+    assert.equal(merged.manifest.dependencies['@local/dsh-example-local'], undefined)
+    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-example-provider'))
+    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-example-pipeline'))
+    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-example-review'))
   })
 
   it('keeps bundles the Host ships itself even when the profile installs nothing', async () => {
     const { mergeManifest } = await import('../lib/manifest.js')
     const merged = mergeManifest({
       incoming: {
-        dependencies: { 'dsh-llm-minimax': 'github:elfgzp/dsh-llm-minimax' },
+        dependencies: { 'dsh-example-provider': 'github:example/dsh-example-provider' },
         dsh: {
           profile: {
-            bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-experimental-forge-bundle', 'dsh-llm-minimax'],
+            bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-experimental-forge-bundle', 'dsh-example-provider'],
           },
         },
       },
@@ -1203,7 +1208,7 @@ describe('portable plugin sources (the cross-machine root cause)', () => {
       merged.manifest.dsh.profile.bundles.includes('@deepseek-ai/dsh-experimental-forge-bundle'),
       'a bundle the Host provides is not silently dropped',
     )
-    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-llm-minimax'))
+    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-example-provider'))
     assert.deepEqual(merged.droppedBundles, [])
   })
 })
@@ -1215,7 +1220,7 @@ describe('host-provided bundle probing', () => {
 
   it('never claims a name the Host cannot resolve', async () => {
     // A name no installation carries. The point of this assertion is the failure
-    // mode that caused the devcloud false alarm: an empty answer is benign, a
+    // mode that caused the CLI false alarm: an empty answer is benign, a
     // *wrong* answer is not, so an unresolvable name must stay out of the list.
     const resolved = await hostProvidedBundles([
       'dsh-definitely-not-a-real-package-xyzzy',
@@ -1228,7 +1233,7 @@ describe('host-provided bundle probing', () => {
     // Reproduce a CLI host in a scratch directory: `<root>/node_modules/<pkg>`
     // is exactly the layout `~/.dsh-runtime` uses, and Node resolves it the same
     // way. This is the anchor that was missing and produced 22 false positives
-    // on a fresh devcloud profile (the desktop app.asar anchor returned []).
+    // on a fresh CLI profile (the desktop app.asar anchor returned []).
     const root = await mkdtemp(join(tmpdir(), 'dsh-runtime-'))
     const previous = process.env.DSH_RUNTIME_DIR
     try {
@@ -1262,7 +1267,7 @@ describe('automatic plugin install', () => {
       profileContext: { packageManager: { command: 'pnpm', args: [] } },
       runPnpm: async (args) => {
         calls.push(args)
-        return { ok: false, message: '[ERR_PNPM_FETCH_401] GET https://cnb.woa.com/x: Unauthorized - 401' }
+        return { ok: false, message: '[ERR_PNPM_FETCH_401] GET https://registry.example.invalid/x: Unauthorized - 401' }
       },
     })
     assert.equal(result.ok, false)
@@ -1330,7 +1335,7 @@ describe('automatic plugin install', () => {
       await writeFile(join(world.profileDir, 'pnpm-workspace.yaml'), 'packages:\n  - .\n')
 
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       const engine = new SyncEngine({ config: world.config, state })
       await engine.push({})
 
@@ -1365,7 +1370,7 @@ describe('uninstalled bundles after a pull', () => {
       dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', name] } },
     }, null, 2)}\n`)
     const state = new StateStore(world.config.stateDir)
-    await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+    await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
     const engine = new SyncEngine({ config: world.config, state })
     await engine.push({})
     await rm(join(world.profileDir, 'node_modules'), { recursive: true, force: true })
@@ -1472,32 +1477,32 @@ describe('uninstalled bundles after a pull', () => {
     const freshMachine = {
       dependencies: {
         '@deepseek-ai/dsh-experimental-agent-team-profile': '0.2.2-rc.1',
-        'dsh-agent-team-playbook': '^1.2.0',
+        'dsh-example-team': '^1.2.0',
       },
       dsh: { profile: { bundles: [
         '@deepseek-ai/dsh-base',
         '@deepseek-ai/dsh-experimental-agent-team-profile',
-        'dsh-agent-team-playbook',
+        'dsh-example-team',
       ] } },
     }
     // Without the Host's answer both look missing...
     assert.deepEqual(
       missingBundles(freshMachine, []),
-      ['@deepseek-ai/dsh-experimental-agent-team-profile', 'dsh-agent-team-playbook'],
+      ['@deepseek-ai/dsh-experimental-agent-team-profile', 'dsh-example-team'],
     )
     // ...with it, only the genuinely uninstallable one remains.
     assert.deepEqual(
       missingBundles(freshMachine, [], ['@deepseek-ai/dsh-experimental-agent-team-profile']),
-      ['dsh-agent-team-playbook'],
+      ['dsh-example-team'],
     )
     // Installed wins over everything, and the Host list cannot resurrect a name
     // the profile does not declare at all.
-    assert.deepEqual(missingBundles(freshMachine, ['dsh-agent-team-playbook'], []), [
+    assert.deepEqual(missingBundles(freshMachine, ['dsh-example-team'], []), [
       '@deepseek-ai/dsh-experimental-agent-team-profile',
     ])
     assert.deepEqual(missingBundles(freshMachine, [], ['something-else']), [
       '@deepseek-ai/dsh-experimental-agent-team-profile',
-      'dsh-agent-team-playbook',
+      'dsh-example-team',
     ])
   })
 
@@ -1522,7 +1527,7 @@ describe('needsRestart detection after a pull', () => {
     const world = await buildWorld()
     try {
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
 
       // The snapshot declares a plugin that is NOT in node_modules on this
       // machine — the "restored config, missing package" case, which is exactly
@@ -1597,7 +1602,7 @@ describe('needsRestart detection after a pull', () => {
     const world = await buildWorld()
     try {
       const state = new StateStore(world.config.stateDir)
-      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 't@e.com' })
+      await state.writeUserConfig({ repoUrl: world.remoteDir, gitName: 'T', gitEmail: 'test@example.invalid' })
       // No packages installed at all, and no bundle becomes loadable.
       await rm(join(world.profileDir, 'node_modules'), { recursive: true, force: true })
 
@@ -1620,19 +1625,19 @@ describe('local installs are never replaced by remote URLs', () => {
     const merged = mergeManifest({
       incoming: {
         name: 'dsh-profile-desktop',
-        dependencies: { 'dsh-llm-tencent-intranet': 'https://cnb.woa.com/fishen/dsh-llm-tencent-intranet' },
-        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-llm-tencent-intranet'] } },
+        dependencies: { 'dsh-example-registry': 'https://registry.example.invalid/example/dsh-example-registry' },
+        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-example-registry'] } },
       },
       local: {
         name: 'dsh-profile-web',
-        dependencies: { 'dsh-llm-tencent-intranet': 'file:/data/home/elfguan/.dsh-plugin-pkgs/x.tgz' },
-        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-llm-tencent-intranet'] } },
+        dependencies: { 'dsh-example-registry': localArchive },
+        dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'dsh-example-registry'] } },
       },
-      installed: ['dsh-llm-tencent-intranet'],
+      installed: ['dsh-example-registry'],
     })
     assert.equal(
-      merged.manifest.dependencies['dsh-llm-tencent-intranet'],
-      'file:/data/home/elfguan/.dsh-plugin-pkgs/x.tgz',
+      merged.manifest.dependencies['dsh-example-registry'],
+      localArchive,
       'the working local tgz is kept, not the auth-requiring remote URL',
     )
   })
@@ -1641,13 +1646,48 @@ describe('local installs are never replaced by remote URLs', () => {
     const { mergeManifest } = await import('../lib/manifest.js')
     const merged = mergeManifest({
       incoming: {
-        dependencies: { 'dsh-llm-minimax': 'github:elfgzp/dsh-llm-minimax' },
-        dsh: { profile: { bundles: ['dsh-llm-minimax'] } },
+        dependencies: { 'dsh-example-provider': 'github:example/dsh-example-provider' },
+        dsh: { profile: { bundles: ['dsh-example-provider'] } },
       },
       local: { dependencies: {}, dsh: { profile: { bundles: [] } } },
       installed: [],
     })
-    assert.equal(merged.manifest.dependencies['dsh-llm-minimax'], 'github:elfgzp/dsh-llm-minimax')
-    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-llm-minimax'))
+    assert.equal(merged.manifest.dependencies['dsh-example-provider'], 'github:example/dsh-example-provider')
+    assert.ok(merged.manifest.dsh.profile.bundles.includes('dsh-example-provider'))
+  })
+})
+
+describe('portable settings without machine-specific defaults', () => {
+  it('honors an explicit commit identity and keeps the neutral default for blank fields', () => {
+    const explicit = normalizeUserConfig({ gitName: 'Example Bot', gitEmail: 'bot@example.invalid' })
+    assert.equal(explicit.gitName, 'Example Bot')
+    assert.equal(explicit.gitEmail, 'bot@example.invalid')
+    assert.equal(normalizeUserConfig({ gitEmail: '  ' }).gitEmail, 'settings-sync@example.invalid')
+  })
+
+  it('excludes auth and usage records by filename across providers', () => {
+    for (const name of ['example-auth.json', 'example-zone-auth.json', 'Provider-Zone-Auth.JSON']) {
+      assert.equal(isSecretName(name), true)
+      assert.equal(isSecretName('plugins/' + name), true)
+      assert.equal(isSyncedDshHomeEntry(name), false)
+    }
+    assert.equal(isSyncedDshHomeEntry('example-usage-samples.json'), false)
+    assert.equal(isSyncedDshHomeEntry('example-settings.json'), true)
+    assert.equal(isSecretName('example-author.json'), false)
+  })
+
+  it('keeps preferences and omits provider records even without recognizable secret content', async () => {
+    const world = await buildWorld()
+    try {
+      for (const name of ['example-auth.json', 'example-usage-samples.json', 'example-settings.json']) {
+        await writeFile(join(world.dshHome, name), '{"enabled":true}\n')
+      }
+      const plan = await collectSnapshot(world.config)
+      const paths = plan.files.map(file => file.target)
+      assert.ok(paths.includes('homes/dsh/example-settings.json'))
+      assert.ok(!paths.some(name => /example-(auth|usage-samples)\.json$/.test(name)))
+    } finally {
+      await rm(world.root, { recursive: true, force: true })
+    }
   })
 })

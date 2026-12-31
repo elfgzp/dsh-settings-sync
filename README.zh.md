@@ -40,9 +40,13 @@ homes/dsh/skills/<名字>/…     $DSH_HOME 下的用户级 skills
 homes/agents/skills/<名字>/…  $DSH_AGENTS_HOME 下的共享 skills
 ```
 
-明确**不同步**的：
+新备份默认使用通用 Git 身份 `DSH Settings Sync <settings-sync@example.invalid>`。
+插件设置中可指定提交人和邮箱。升级会保留已保存的身份，请在下次备份前核对这两项。
 
-- **凭据。** `~/.dsh/.credentials.yaml`、`tencent-intranet-auth.json`、`.env`、
+DSH 主目录下的 `*-usage-samples.json` 用量采样文件只保留在本机。
+以下内容也不会同步。
+
+- **凭据。** `~/.dsh/.credentials.yaml`、`*-auth.json`、`.env`、
   `*.pem`、`*.token`、`pairing.json`——按文件名和内容双重排除。更进一步，
   即使某个配置文件本身要同步，里面的真实密钥值（例如 `cordis.patch.yml` 里的
   `apiKey:`）也会在上传前被替换成 `<redacted by dsh-settings-sync>`。配置的**结构**
@@ -63,13 +67,13 @@ homes/agents/skills/<名字>/…  $DSH_AGENTS_HOME 下的共享 skills
 ## 安装
 
 ```bash
-git clone https://github.com/elfgzp/dsh-settings-sync.git ~/Work/Github/dsh-settings-sync
+git clone https://github.com/elfgzp/dsh-settings-sync.git ~/src/dsh-settings-sync
 ```
 
 然后在 DSH 里走 **设置 → 插件 → 安装**，或在终端里：
 
 ```
-dsh plugin install ~/Work/Github/dsh-settings-sync
+dsh plugin install ~/src/dsh-settings-sync
 ```
 
 插件会在 **设置** 里加一个「设置同步」页，并在首次启动时问一个问题：从远端恢复，还是把当前设置推上去。
